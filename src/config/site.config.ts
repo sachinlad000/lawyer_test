@@ -102,7 +102,7 @@ export const siteConfig = {
   // ========================================
   analytics: {
     // Google Analytics 4
-    googleAnalyticsId: "G-9152109228",
+    googleAnalyticsId: "G-Z8DEKBLXS5",
 
     // Google Tag Manager (optional)
     googleTagManagerId: "",

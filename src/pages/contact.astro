@@ -9,6 +9,7 @@
 
 import Layout from "../layouts/Layout.astro";
 import { MapPin, Phone, Mail, Clock, MessageCircle, Send } from "@lucide/astro";
+import { CASE_TYPES } from "../utils/contactValidation";
 
 // CLIENT EDITABLE: Contact information
 const contact = {
@@ -33,16 +34,7 @@ const contact = {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3106.0580108456484!2d72.9572994!3d19.173900800000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b91f7ce4509b%3A0x6a5f190b2e9aa561!2sAdvocate%20Pradnya%20Pednekar!5e1!3m2!1sen!2sin!4v1784107491163!5m2!1sen!2sin",
 };
 
-const caseTypes = [
-  "Civil Matter",
-  "Criminal Matter",
-  "Corporate/Business",
-  "Family Law",
-  "Property Dispute",
-  "Consumer Complaint",
-  "Cyber Crime",
-  "Other",
-];
+const caseTypes = CASE_TYPES;
 
 // Schema
 const contactSchema = {
@@ -211,7 +203,19 @@ const breadcrumbSchema = {
               action="/thank-you"
               class="contact-form"
             > -->
-            <form method="POST" action="/api/contact" class="contact-form">
+            <form method="POST" action="/api/contact" class="contact-form" novalidate>
+              <!-- Honeypot field for bot filtering -->
+              <div class="honeypot-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+
               <div class="form-row">
                 <div class="form-group">
                   <label for="name" class="form-label">Full Name *</label>
@@ -221,8 +225,13 @@ const breadcrumbSchema = {
                     name="name"
                     class="form-input"
                     required
+                    minlength="2"
+                    maxlength="100"
+                    autocomplete="name"
+                    aria-describedby="name-error"
                     placeholder="Enter your name"
                   />
+                  <p class="field-error" id="name-error" role="alert"></p>
                 </div>
 
                 <div class="form-group">
@@ -233,8 +242,13 @@ const breadcrumbSchema = {
                     name="phone"
                     class="form-input"
                     required
+                    maxlength="20"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    aria-describedby="phone-error"
                     placeholder="+91 XXXXX XXXXX"
                   />
+                  <p class="field-error" id="phone-error" role="alert"></p>
                 </div>
               </div>
 
@@ -245,8 +259,12 @@ const breadcrumbSchema = {
                   id="email"
                   name="email"
                   class="form-input"
+                  maxlength="254"
+                  autocomplete="email"
+                  aria-describedby="email-error"
                   placeholder="abc@email.com"
                 />
+                <p class="field-error" id="email-error" role="alert"></p>
               </div>
 
               <!-- Age & Gender Row -->
@@ -258,17 +276,29 @@ const breadcrumbSchema = {
                     id="age"
                     name="age"
                     class="form-input"
+                    min="1"
+                    max="120"
+                    step="1"
+                    inputmode="numeric"
+                    aria-describedby="age-error"
                     placeholder="Your Age"
                   />
+                  <p class="field-error" id="age-error" role="alert"></p>
                 </div>
                 <div class="form-group">
                   <label for="gender" class="form-label">Gender</label>
-                  <select id="gender" name="gender" class="form-select">
+                  <select
+                    id="gender"
+                    name="gender"
+                    class="form-select"
+                    aria-describedby="gender-error"
+                  >
                     <option value="">Select gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
+                  <p class="field-error" id="gender-error" role="alert"></p>
                 </div>
               </div>
 
@@ -280,8 +310,12 @@ const breadcrumbSchema = {
                   id="occupation"
                   name="occupation"
                   class="form-input"
+                  minlength="2"
+                  maxlength="100"
+                  aria-describedby="occupation-error"
                   placeholder="Your profession"
                 />
+                <p class="field-error" id="occupation-error" role="alert"></p>
               </div>
 
               <div class="form-group">
@@ -289,9 +323,14 @@ const breadcrumbSchema = {
                 <textarea
                   id="address"
                   name="address"
-                  class="form-textarea"
+                  class="form-textarea form-textarea-compact"
+                  minlength="5"
+                  maxlength="500"
+                  autocomplete="street-address"
+                  aria-describedby="address-error"
                   placeholder="Your full address..."
                   rows="2"></textarea>
+                <p class="field-error" id="address-error" role="alert"></p>
               </div>
 
               <hr class="form-divider" />
@@ -301,25 +340,34 @@ const breadcrumbSchema = {
                 <label for="is_pending" class="form-label"
                   >Is the matter pending before any court or authority?</label
                 >
-                <select id="is_pending" name="is_pending" class="form-select">
+                <select
+                  id="is_pending"
+                  name="is_pending"
+                  class="form-select"
+                  aria-describedby="is_pending-error"
+                >
                   <option value="">Select option</option>
                   <option value="Yes">Yes</option>
                   <option value="No">No</option>
                 </select>
+                <p class="field-error" id="is_pending-error" role="alert"></p>
               </div>
 
               <div class="form-row">
                 <div class="form-group">
                   <label for="court" class="form-label"
-                    >Mention Court/Forum</label
+                    >Mention Court/Forum <span id="court-required-mark" hidden>*</span></label
                   >
                   <input
                     type="text"
                     id="court"
                     name="court"
                     class="form-input"
+                    maxlength="150"
+                    aria-describedby="court-error"
                     placeholder="e.g. Bombay High Court"
                   />
+                  <p class="field-error" id="court-error" role="alert"></p>
                 </div>
                 <div class="form-group">
                   <label for="case_no" class="form-label">Case No. / Year</label
@@ -329,8 +377,11 @@ const breadcrumbSchema = {
                     id="case_no"
                     name="case_no"
                     class="form-input"
+                    maxlength="80"
+                    aria-describedby="case_no-error"
                     placeholder="e.g. ABC 1234/YYYY"
                   />
+                  <p class="field-error" id="case_no-error" role="alert"></p>
                 </div>
               </div>
 
@@ -341,8 +392,11 @@ const breadcrumbSchema = {
                   id="stage"
                   name="stage"
                   class="form-input"
-                  placeholder="e.g. DD/MM/YYYY"
+                  maxlength="150"
+                  aria-describedby="stage-error"
+                  placeholder="e.g. Arguments / DD-MM-YYYY"
                 />
+                <p class="field-error" id="stage-error" role="alert"></p>
               </div>
 
               <div class="form-group">
@@ -352,6 +406,7 @@ const breadcrumbSchema = {
                   name="case-type"
                   class="form-select"
                   required
+                  aria-describedby="case-type-error"
                 >
                   <option value="">Select case type</option>
                   {
@@ -360,6 +415,7 @@ const breadcrumbSchema = {
                     ))
                   }
                 </select>
+                <p class="field-error" id="case-type-error" role="alert"></p>
               </div>
 
               <div class="form-group">
@@ -371,19 +427,35 @@ const breadcrumbSchema = {
                   name="message"
                   class="form-textarea"
                   required
-                  placeholder="Briefly describe your legal matter..."
+                  minlength="15"
+                  maxlength="2000"
+                  aria-describedby="message-error message-counter"
+                  placeholder="Briefly describe your legal matter (minimum 15 characters)..."
                   rows="4"></textarea>
+                <div class="field-meta">
+                  <p class="field-error" id="message-error" role="alert"></p>
+                  <span id="message-counter" class="char-counter">0 / 2000</span>
+                </div>
               </div>
 
-              <div class="form-consent">
-                <input type="checkbox" id="consent" name="consent" required />
-                <label for="consent">
-                  I agree to the <a href="/privacy">Privacy Policy</a> and consent
-                  to being contacted regarding my inquiry.
-                </label>
+              <div class="form-group form-consent-group">
+                <div class="form-consent">
+                  <input
+                    type="checkbox"
+                    id="consent"
+                    name="consent"
+                    required
+                    aria-describedby="consent-error"
+                  />
+                  <label for="consent">
+                    I agree to the <a href="/privacy">Privacy Policy</a> and consent
+                    to being contacted regarding my inquiry.
+                  </label>
+                </div>
+                <p class="field-error" id="consent-error" role="alert"></p>
               </div>
 
-              <div id="form-status" style="display:none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.9rem;"></div>
+              <div id="form-status" class="form-status" role="status" aria-live="polite" hidden></div>
 
               <button type="submit" id="submit-btn" class="btn btn-primary btn-lg form-submit">
                 <Send size={20} />
@@ -397,49 +469,256 @@ const breadcrumbSchema = {
   </section>
 
   <script>
-    const form = document.querySelector('.contact-form') as HTMLFormElement;
-    const statusDiv = document.getElementById('form-status');
-    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+    import {
+      validateContactField,
+      validateContactForm,
+      type ContactFieldName,
+      type ContactFormValues,
+    } from "../utils/contactValidation";
+
+    const form = document.querySelector(".contact-form") as HTMLFormElement | null;
+    const statusDiv = document.getElementById("form-status");
+    const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+    const messageInput = document.getElementById("message") as HTMLTextAreaElement | null;
+    const messageCounter = document.getElementById("message-counter");
+    const isPendingSelect = document.getElementById("is_pending") as HTMLSelectElement | null;
+    const courtInput = document.getElementById("court") as HTMLInputElement | null;
+    const courtRequiredMark = document.getElementById("court-required-mark");
+
+    const FIELD_NAMES: ContactFieldName[] = [
+      "name",
+      "phone",
+      "email",
+      "age",
+      "gender",
+      "occupation",
+      "address",
+      "is_pending",
+      "court",
+      "case_no",
+      "stage",
+      "case-type",
+      "message",
+      "consent",
+    ];
 
     if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!statusDiv || !submitBtn) return;
+      const touchedFields = new Set<ContactFieldName>();
+      let hasSubmitted = false;
 
-        statusDiv.style.display = 'none';
+      const getControl = (field: ContactFieldName) =>
+        form.elements.namedItem(field) as
+          | HTMLInputElement
+          | HTMLTextAreaElement
+          | HTMLSelectElement
+          | null;
+
+      const getFormValues = (): ContactFormValues => {
+        const getVal = (name: string): string => {
+          const el = form.elements.namedItem(name) as
+            | HTMLInputElement
+            | HTMLTextAreaElement
+            | HTMLSelectElement
+            | null;
+          if (!el) return "";
+          if (el instanceof HTMLInputElement && el.type === "number" && el.validity.badInput) {
+            return "__invalid_number__";
+          }
+          return el.value;
+        };
+
+        const consentEl = getControl("consent") as HTMLInputElement | null;
+        const websiteEl = form.elements.namedItem("website") as HTMLInputElement | null;
+
+        return {
+          name: getVal("name"),
+          phone: getVal("phone"),
+          email: getVal("email"),
+          age: getVal("age"),
+          gender: getVal("gender"),
+          occupation: getVal("occupation"),
+          address: getVal("address"),
+          is_pending: getVal("is_pending"),
+          court: getVal("court"),
+          case_no: getVal("case_no"),
+          stage: getVal("stage"),
+          "case-type": getVal("case-type"),
+          message: getVal("message"),
+          consent: Boolean(consentEl?.checked),
+          website: websiteEl?.value || "",
+        };
+      };
+
+      const setFieldError = (field: ContactFieldName, error: string | null) => {
+        const control = getControl(field);
+        const errorEl = document.getElementById(`${field}-error`);
+
+        if (errorEl) {
+          errorEl.textContent = error || "";
+        }
+
+        if (control) {
+          control.setAttribute("aria-invalid", error ? "true" : "false");
+          if (field === "consent") {
+            control.closest(".form-consent-group")?.classList.toggle("has-error", Boolean(error));
+          } else {
+            control.classList.toggle("is-invalid", Boolean(error));
+          }
+        }
+      };
+
+      const updateMessageCounter = () => {
+        if (!messageInput || !messageCounter) return;
+        const length = messageInput.value.trim().length;
+        messageCounter.textContent = `${length} / 2000`;
+        messageCounter.classList.toggle("is-warning", length > 0 && length < 15);
+      };
+
+      const updatePendingCourtIndicator = () => {
+        const isPending = isPendingSelect?.value === "Yes";
+        if (courtRequiredMark) {
+          courtRequiredMark.hidden = !isPending;
+        }
+        if (courtInput) {
+          courtInput.required = isPending;
+        }
+      };
+
+      const validateSingleField = (field: ContactFieldName) => {
+        const values = getFormValues();
+        const error = validateContactField(field, values[field], values);
+        setFieldError(field, error);
+        return error;
+      };
+
+      const showStatus = (message: string, type: "error" | "success") => {
+        if (!statusDiv) return;
+        statusDiv.hidden = false;
+        statusDiv.className = `form-status form-status--${type}`;
+        statusDiv.textContent = message;
+      };
+
+      const hideStatus = () => {
+        if (!statusDiv) return;
+        statusDiv.hidden = true;
+        statusDiv.textContent = "";
+        statusDiv.className = "form-status";
+      };
+
+      for (const field of FIELD_NAMES) {
+        const control = getControl(field);
+        if (!control) continue;
+
+        control.addEventListener("blur", () => {
+          touchedFields.add(field);
+          validateSingleField(field);
+        });
+
+        const liveEvent =
+          control instanceof HTMLSelectElement ||
+          (control instanceof HTMLInputElement && control.type === "checkbox")
+            ? "change"
+            : "input";
+
+        control.addEventListener(liveEvent, () => {
+          if (field === "message") {
+            updateMessageCounter();
+          }
+
+          if (field === "is_pending") {
+            updatePendingCourtIndicator();
+            if (touchedFields.has("court") || hasSubmitted || courtInput?.classList.contains("is-invalid")) {
+              validateSingleField("court");
+            }
+          }
+
+          if (hasSubmitted || touchedFields.has(field) || control.classList.contains("is-invalid")) {
+            validateSingleField(field);
+          }
+        });
+      }
+
+      updateMessageCounter();
+      updatePendingCourtIndicator();
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!statusDiv || !submitBtn || submitBtn.disabled) return;
+
+        hasSubmitted = true;
+        hideStatus();
+
+        const values = getFormValues();
+        const { isValid, isSpam, errors } = validateContactForm(values);
+
+        if (isSpam) {
+          return;
+        }
+
+        let firstInvalidControl: HTMLElement | null = null;
+        for (const field of FIELD_NAMES) {
+          const error = errors[field] || null;
+          setFieldError(field, error);
+          if (error && !firstInvalidControl) {
+            firstInvalidControl = getControl(field);
+          }
+        }
+
+        if (!isValid) {
+          showStatus("Please correct the highlighted fields below before submitting.", "error");
+          if (firstInvalidControl) {
+            firstInvalidControl.focus({ preventScroll: true });
+            firstInvalidControl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return;
+        }
+
         submitBtn.disabled = true;
         const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = 'Sending...';
+        submitBtn.innerHTML = "Sending...";
 
         try {
-          const formData = new FormData(form);
-          const response = await fetch('/api/contact', {
-            method: 'POST',
+          const formData = new FormData();
+          formData.set("name", values.name.trim());
+          formData.set("phone", values.phone.trim());
+          formData.set("email", values.email.trim());
+          formData.set("age", values.age.trim());
+          formData.set("gender", values.gender.trim());
+          formData.set("occupation", values.occupation.trim());
+          formData.set("address", values.address.trim());
+          formData.set("is_pending", values.is_pending.trim());
+          formData.set("court", values.court.trim());
+          formData.set("case_no", values.case_no.trim());
+          formData.set("stage", values.stage.trim());
+          formData.set("case-type", values["case-type"].trim());
+          formData.set("message", values.message.trim());
+          formData.set("consent", values.consent ? "on" : "");
+
+          const response = await fetch("/api/contact", {
+            method: "POST",
             body: formData,
             headers: {
-              'Accept': 'application/json'
-            }
+              Accept: "application/json",
+            },
           });
 
           const result = await response.json();
 
           if (response.ok && (result.success || result.redirect)) {
-            window.location.href = result.redirect || '/thank-you';
+            window.location.href = result.redirect || "/thank-you";
           } else {
-            statusDiv.style.display = 'block';
-            statusDiv.style.backgroundColor = '#fef2f2';
-            statusDiv.style.color = '#991b1b';
-            statusDiv.style.border = '1px solid #fecaca';
-            statusDiv.innerText = result.error || 'Failed to send message. Please try again.';
+            showStatus(
+              result.error || "Failed to send message. Please try again.",
+              "error"
+            );
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
           }
-        } catch (err) {
-          statusDiv.style.display = 'block';
-          statusDiv.style.backgroundColor = '#fef2f2';
-          statusDiv.style.color = '#991b1b';
-          statusDiv.style.border = '1px solid #fecaca';
-          statusDiv.innerText = 'Network error or function unavailable. Please check RESEND_API_KEY environment variable in Cloudflare dashboard.';
+        } catch {
+          showStatus(
+            "Network error or function unavailable. Please try again or contact us via phone/WhatsApp.",
+            "error"
+          );
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalText;
         }
@@ -694,13 +973,79 @@ const breadcrumbSchema = {
     display: none;
   }
 
+  .form-textarea-compact {
+    min-height: 76px;
+  }
+
+  .honeypot-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .form-input.is-invalid,
+  .form-textarea.is-invalid,
+  .form-select.is-invalid {
+    border-color: #f87171;
+  }
+
+  .form-input.is-invalid:focus,
+  .form-textarea.is-invalid:focus,
+  .form-select.is-invalid:focus {
+    border-color: #f87171;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+  }
+
+  .field-error {
+    color: #fca5a5;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    margin-top: 0.375rem;
+    margin-bottom: 0;
+  }
+
+  .field-error:empty {
+    display: none;
+  }
+
+  .field-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 0.375rem;
+  }
+
+  .field-meta .field-error {
+    margin-top: 0;
+  }
+
+  .char-counter {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .char-counter.is-warning {
+    color: #fbbf24;
+  }
+
   .form-consent {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    margin-bottom: 1.5rem;
     font-size: 0.875rem;
     color: var(--text-secondary);
+  }
+
+  .form-consent-group.has-error .form-consent input[type="checkbox"] {
+    outline: 2px solid #f87171;
+    outline-offset: 2px;
   }
 
   .form-consent input[type="checkbox"] {
@@ -711,8 +1056,28 @@ const breadcrumbSchema = {
   }
 
   .form-consent a {
-    color: var(--color-primary-900);
+    color: var(--color-accent-400);
     text-decoration: underline;
+  }
+
+  .form-status {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .form-status--error {
+    background-color: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+  }
+
+  .form-status--success {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.45);
   }
 
   .form-submit {

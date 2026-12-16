@@ -190,6 +190,12 @@ body {
   overflow-x: hidden;
 }
 
+body.menu-open {
+  overflow: hidden !important;
+  height: 100vh;
+  touch-action: none;
+}
+
 /* Headings */
 h1,
 h2,
@@ -541,6 +547,17 @@ a:hover {
   background-color: var(--surface-input);
   color: var(--text-body);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-select,
+select {
+  color-scheme: dark;
+}
+
+.form-select option,
+select option {
+  background-color: #0a1628;
+  color: #ffffff;
 }
 
 .form-input:focus,

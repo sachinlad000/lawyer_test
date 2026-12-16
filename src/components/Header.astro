@@ -477,33 +477,63 @@ const { hasHero = false } = Astro.props;
     display: block;
   }
 
+  /* ---- Solid Header when Mobile Menu is Open ---- */
+  .header.menu-open {
+    background: var(--surface-primary) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .header.menu-open .navbar-logo {
+    color: white !important;
+  }
+
+  .header.menu-open .mobile-menu-toggle {
+    color: white !important;
+  }
+
   .mobile-nav {
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
+    height: calc(100vh - 100%);
+    height: calc(100dvh - 100%);
     background: var(--surface-primary);
     border-top: 1px solid var(--border-color);
     box-shadow: var(--shadow-lg);
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 999;
   }
 
   .mobile-nav.active {
-    max-height: 80vh;
-    overflow-y: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .mobile-nav .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
   }
 
   .mobile-nav-menu {
     list-style: none;
-    padding: 1rem 0;
+    padding: 0.5rem 0;
     margin: 0;
   }
 
   .mobile-nav-link {
     display: block;
-    padding: 1rem 0;
+    padding: 0.875rem 0;
     color: var(--text-body);
     font-size: 1.125rem;
     font-weight: 500;
@@ -526,10 +556,8 @@ const { hasHero = false } = Astro.props;
 
   .mobile-cta {
     width: 100%;
-    margin: 1rem 0 2rem;
+    margin: 1.5rem 0 0;
   }
-
-
 
   /* ============================================
      RESPONSIVE
@@ -550,17 +578,51 @@ const { hasHero = false } = Astro.props;
 </style>
 
 <script>
-  // Mobile menu toggle
+  // Mobile menu toggle & transparent -> solid header scroll handling
   document.addEventListener("DOMContentLoaded", () => {
+    const header = document.getElementById("siteHeader");
     const toggle = document.querySelector(".mobile-menu-toggle");
     const mobileNav = document.querySelector(".mobile-nav");
+    const heroSection = document.querySelector(
+      "main.has-hero section:first-of-type, #site-hero, [id^='hero-']"
+    );
+    const hasHero = Boolean(heroSection);
+
+    if (header && heroSection) {
+      const isLightHero =
+        heroSection.id.includes("-light") || heroSection.className.includes("L");
+      if (isLightHero) {
+        header.classList.add("header--light-bg");
+      }
+    }
+
+    function updateHeaderState() {
+      if (!header) return;
+      const isMenuOpen = toggle?.classList.contains("active");
+      const scrollY = window.scrollY || window.pageYOffset;
+
+      if (isMenuOpen) {
+        header.classList.add("menu-open");
+        header.classList.remove("header--transparent");
+        document.body.classList.add("menu-open");
+      } else {
+        header.classList.remove("menu-open");
+        document.body.classList.remove("menu-open");
+
+        if (hasHero && scrollY <= 30) {
+          header.classList.add("header--transparent");
+        } else {
+          header.classList.remove("header--transparent");
+        }
+      }
+    }
 
     if (toggle && mobileNav) {
       toggle.addEventListener("click", () => {
-        toggle.classList.toggle("active");
+        const isExpanded = toggle.classList.toggle("active");
         mobileNav.classList.toggle("active");
-        const isExpanded = toggle.classList.contains("active");
         toggle.setAttribute("aria-expanded", String(isExpanded));
+        updateHeaderState();
       });
 
       // Close menu when clicking a link
@@ -569,46 +631,12 @@ const { hasHero = false } = Astro.props;
           toggle.classList.remove("active");
           mobileNav.classList.remove("active");
           toggle.setAttribute("aria-expanded", "false");
+          updateHeaderState();
         });
       });
     }
 
-    // ====================================
-    // Navbar transparent → solid on scroll
-    // ====================================
-    const header = document.getElementById("siteHeader");
-    const heroSection = document.querySelector("main.has-hero section:first-of-type, #site-hero, [id^='hero-']");
-
-    if (header && heroSection) {
-      const isLightHero = heroSection.id.includes('-light') || heroSection.className.includes('L');
-      if (isLightHero) {
-        header.classList.add('header--light-bg');
-      }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              // Hero is visible → transparent navbar
-              header.classList.add("header--transparent");
-            } else {
-              // Hero is out of view → solid navbar
-              header.classList.remove("header--transparent");
-            }
-          });
-        },
-        {
-          threshold: 0.05,
-          rootMargin: "-80px 0px 0px 0px",
-        },
-      );
-
-      observer.observe(heroSection);
-    } else if (header) {
-      // No hero section on this page → always solid
-      header.classList.remove("header--transparent");
-    }
-
-
+    window.addEventListener("scroll", updateHeaderState, { passive: true });
+    updateHeaderState();
   });
 </script>
